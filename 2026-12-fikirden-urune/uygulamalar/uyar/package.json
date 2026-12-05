@@ -1,0 +1,17 @@
+{
+  "name": "uyar",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Uyar: CV'yi ilana göre uyarlar, uydurmaz.",
+  "scripts": {
+    "start": "node sunucu.js",
+    "test": "node --test \"test/*.test.js\""
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.15.0",
+    "docx": "^9.16.2",
+    "express": "^5.3.0",
+    "zod": "^4.6.7"
+  }
+}

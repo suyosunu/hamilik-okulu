@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Vitrin</title>
+  <link rel="stylesheet" href="stil.css">
+</head>
+<body>
+  <header class="ust">
+    <span class="marka">Vitrin</span>
+    <h1 id="dukkan-adi">Pera Köşe Kafe</h1>
+  </header>
+
+  <main class="duzen">
+    <form id="form" class="kart-kutu" novalidate>
+      <label for="menu" class="etiket">Bugünün menüsü</label>
+      <p class="ipucu">Her satıra bir ürün ve fiyatı: <b>Sütlaç 90</b></p>
+      <textarea id="menu" name="menu" rows="6" spellcheck="false" autocomplete="off"></textarea>
+
+      <div class="foto-satiri">
+        <label class="dosya-sec">
+          <input id="foto" type="file" accept="image/*">
+          <span id="foto-yazi">📷 Fotoğraf ekle <small>(isteğe bağlı)</small></span>
+        </label>
+        <img id="foto-onizleme" class="foto-onizleme" alt="Seçilen fotoğraf" hidden>
+        <button id="foto-kaldir" type="button" class="metin-dugme" hidden>Kaldır</button>
+      </div>
+
+      <p id="uyari" class="uyari" role="alert" hidden></p>
+
+      <button id="hazirla" type="submit" class="ana-dugme">Gönderiyi hazırla</button>
+    </form>
+
+    <section id="sonuc" class="sonuc" hidden aria-live="polite">
+      <p id="sablon-notu" class="rozet" hidden>Şablon metin</p>
+
+      <div class="kartlar">
+        <figure class="kart-kutu kart-onizleme">
+          <canvas id="gonderi-karti" width="1080" height="1350" aria-label="Gönderi kartı"></canvas>
+          <figcaption>
+            <span class="kart-adi">Gönderi kartı</span>
+            <button type="button" class="ana-dugme kucuk" data-paylas="gonderi" hidden>Paylaş</button>
+            <button type="button" class="ikinci-dugme" data-indir="gonderi">Kartı indir</button>
+          </figcaption>
+        </figure>
+        <figure class="kart-kutu kart-onizleme">
+          <canvas id="hikaye-karti" width="1080" height="1920" aria-label="Hikâye kartı"></canvas>
+          <figcaption>
+            <span class="kart-adi">Hikâye kartı</span>
+            <button type="button" class="ana-dugme kucuk" data-paylas="hikaye" hidden>Paylaş</button>
+            <button type="button" class="ikinci-dugme" data-indir="hikaye">Kartı indir</button>
+          </figcaption>
+        </figure>
+      </div>
+
+      <p id="bilgi" class="bilgi" role="status" hidden></p>
+
+      <div class="kart-kutu">
+        <h2>Gönderi metni</h2>
+        <pre id="gonderi-metni" class="metin"></pre>
+        <button type="button" class="ikinci-dugme" data-kopyala="gonderi-metni">Metni kopyala</button>
+      </div>
+
+      <div class="kart-kutu">
+        <h2>Hikâye metni</h2>
+        <p id="hikaye-metni" class="metin"></p>
+        <button type="button" class="ikinci-dugme" data-kopyala="hikaye-metni">Metni kopyala</button>
+      </div>
+    </section>
+  </main>
+
+  <script type="module" src="uygulama.js"></script>
+</body>
+</html>

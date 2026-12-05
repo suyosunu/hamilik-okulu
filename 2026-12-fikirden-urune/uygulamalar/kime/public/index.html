@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kime?</title>
+  <link rel="stylesheet" href="stil.css">
+</head>
+<body>
+  <main class="duzen">
+    <section class="sol">
+      <h1>Kime?</h1>
+      <p class="alt">Arkadaşını anlat, ona özel hediye ve kart bulalım.</p>
+
+      <form id="form" novalidate>
+        <label for="ad">Arkadaşının adı</label>
+        <input id="ad" name="ad" maxlength="20" autocomplete="off" required>
+
+        <label for="anlatim">Onu anlat</label>
+        <textarea id="anlatim" name="anlatim" rows="6" maxlength="800" required
+          placeholder="Ne yapmayı sever, sizin ortak bir anınız, son zamanlarda neyden bahsediyor?"></textarea>
+        <div class="sayac"><span id="sayac">0</span> / 800</div>
+
+        <label for="butce">Bütçe (₺)</label>
+        <input id="butce" name="butce" type="number" min="50" max="3000" step="10" value="500" required>
+
+        <button id="oner" type="submit">Öner</button>
+        <p id="hata" class="hata" role="alert" hidden></p>
+      </form>
+
+      <div class="ornekler">
+        <span>Örnek arkadaşlar:</span>
+        <div id="ornek-dugmeler"></div>
+      </div>
+    </section>
+
+    <section class="sag" aria-live="polite">
+      <div id="bilgi" class="bilgi" hidden></div>
+      <p id="bekle" class="bekle" hidden>Arkadaşını tanımaya çalışıyorum… <span>(10–15 saniye)</span></p>
+      <div id="karsilama" class="karsilama">
+        <p>Önerilerin burada görünecek.</p>
+        <p>Her önerinin yanında, senin yazdığın metinden bir <strong>dayanak</strong> olacak.</p>
+      </div>
+      <p id="sec-ipucu" class="sec-ipucu" hidden>Bir hediyeye dokun, kart ona göre değişsin.</p>
+      <ol id="oneriler" class="oneriler" role="radiogroup" aria-label="Hediye önerileri"></ol>
+    </section>
+
+    <section class="kart-sutun">
+      <figure id="kart-alani" class="kart-alani" hidden>
+        <canvas id="kart" width="1080" height="1920" aria-label="Doğum günü kartı"></canvas>
+        <figcaption>
+          <span id="kart-icin" class="kart-icin"></span>
+          <button id="indir" type="button">Kartı indir</button>
+          <span class="ipucu">PNG olarak iner. WhatsApp'tan ya da hikâyede paylaşabilirsin.</span>
+        </figcaption>
+      </figure>
+    </section>
+  </main>
+  <div id="demo-etiket" class="demo-etiket" hidden>Demo modu</div>
+  <script type="module" src="uygulama.js"></script>
+</body>
+</html>

@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 460" font-family="Segoe UI, Arial, sans-serif">
+  <!-- Arturia MiniLab 3'ün basit şeması: renkler gruplara göre (pad, knob, fader, tuş) -->
+  <rect x="0" y="0" width="1000" height="460" rx="28" fill="#2a2d36"/>
+
+  <!-- 8 knob: iki sıra -->
+  <g fill="#1b1d23" stroke="#5cc8ff" stroke-width="5">
+    <circle cx="70" cy="62" r="26"/><circle cx="150" cy="62" r="26"/><circle cx="230" cy="62" r="26"/><circle cx="310" cy="62" r="26"/>
+    <circle cx="70" cy="142" r="26"/><circle cx="150" cy="142" r="26"/><circle cx="230" cy="142" r="26"/><circle cx="310" cy="142" r="26"/>
+  </g>
+  <g stroke="#5cc8ff" stroke-width="5" stroke-linecap="round">
+    <line x1="70" y1="62" x2="70" y2="42"/><line x1="150" y1="62" x2="164" y2="48"/><line x1="230" y1="62" x2="210" y2="50"/><line x1="310" y1="62" x2="324" y2="76"/>
+    <line x1="70" y1="142" x2="56" y2="128"/><line x1="150" y1="142" x2="150" y2="122"/><line x1="230" y1="142" x2="246" y2="130"/><line x1="310" y1="142" x2="296" y2="156"/>
+  </g>
+  <text x="372" y="92" font-size="34" font-weight="800" fill="#5cc8ff">8 KNOB</text>
+  <text x="372" y="130" font-size="26" fill="#e6e6ea">filtre, efekt</text>
+
+  <!-- 4 fader -->
+  <g fill="#14161b">
+    <rect x="600" y="30" width="10" height="150" rx="5"/><rect x="660" y="30" width="10" height="150" rx="5"/>
+    <rect x="720" y="30" width="10" height="150" rx="5"/><rect x="780" y="30" width="10" height="150" rx="5"/>
+  </g>
+  <g fill="#9cff5c">
+    <rect x="585" y="70" width="40" height="22" rx="5"/><rect x="645" y="120" width="40" height="22" rx="5"/>
+    <rect x="705" y="50" width="40" height="22" rx="5"/><rect x="765" y="96" width="40" height="22" rx="5"/>
+  </g>
+  <text x="828" y="92" font-size="34" font-weight="800" fill="#9cff5c">4 FADER</text>
+  <text x="828" y="130" font-size="26" fill="#e6e6ea">ses düzeyi</text>
+
+  <!-- 8 pad: tek sıra -->
+  <g fill="#ff5c8a">
+    <rect x="30" y="208" width="82" height="70" rx="10"/><rect x="125" y="208" width="82" height="70" rx="10"/>
+    <rect x="220" y="208" width="82" height="70" rx="10"/><rect x="315" y="208" width="82" height="70" rx="10"/>
+    <rect x="410" y="208" width="82" height="70" rx="10"/><rect x="505" y="208" width="82" height="70" rx="10"/>
+    <rect x="600" y="208" width="82" height="70" rx="10"/><rect x="695" y="208" width="82" height="70" rx="10"/>
+  </g>
+  <text x="800" y="238" font-size="34" font-weight="800" fill="#ff5c8a">8 PAD</text>
+  <text x="800" y="272" font-size="26" fill="#e6e6ea">aç/kapa, davul</text>
+
+  <!-- 25 tuş: 15 beyaz, 10 siyah -->
+  <g fill="#e8e8ec" stroke="#2a2d36" stroke-width="3">
+    <rect x="30" y="300" width="50" height="140"/><rect x="80" y="300" width="50" height="140"/><rect x="130" y="300" width="50" height="140"/>
+    <rect x="180" y="300" width="50" height="140"/><rect x="230" y="300" width="50" height="140"/><rect x="280" y="300" width="50" height="140"/>
+    <rect x="330" y="300" width="50" height="140"/><rect x="380" y="300" width="50" height="140"/><rect x="430" y="300" width="50" height="140"/>
+    <rect x="480" y="300" width="50" height="140"/><rect x="530" y="300" width="50" height="140"/><rect x="580" y="300" width="50" height="140"/>
+    <rect x="630" y="300" width="50" height="140"/><rect x="680" y="300" width="50" height="140"/><rect x="730" y="300" width="50" height="140"/>
+  </g>
+  <g fill="#14161b">
+    <rect x="65" y="300" width="30" height="84"/><rect x="115" y="300" width="30" height="84"/>
+    <rect x="215" y="300" width="30" height="84"/><rect x="265" y="300" width="30" height="84"/><rect x="315" y="300" width="30" height="84"/>
+    <rect x="415" y="300" width="30" height="84"/><rect x="465" y="300" width="30" height="84"/>
+    <rect x="565" y="300" width="30" height="84"/><rect x="615" y="300" width="30" height="84"/><rect x="665" y="300" width="30" height="84"/>
+  </g>
+  <text x="800" y="364" font-size="34" font-weight="800" fill="#c792ea">25 TUŞ</text>
+  <text x="800" y="398" font-size="26" fill="#e6e6ea">ton, melodi</text>
+</svg>

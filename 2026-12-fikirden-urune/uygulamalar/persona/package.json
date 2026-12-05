@@ -1,0 +1,14 @@
+{
+  "name": "persona",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Staj ilanına göre CV uyarlayan ve başvuruları takip eden örnek ürün",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.16.0"
+  }
+}

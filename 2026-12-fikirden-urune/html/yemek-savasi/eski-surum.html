@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
+<title>Yemek Savaşı Turnuva</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;600;700;800&display=swap" rel="stylesheet"/>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'Baloo 2','Segoe UI',sans-serif;background:#1a1a2e;overflow-x:hidden;}
+#root{min-height:100vh;}
+</style>
+<script crossorigin src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+<script crossorigin src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+<script crossorigin src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.9/babel.min.js"></script>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel">
+const { useState, useEffect, useRef } = React;
+
+const FOODS = [
+  { name: "Döner", emoji: "🥙" },
+  { name: "İskender", emoji: "🍖" },
+  { name: "Pide", emoji: "🫓" },
+  { name: "Pizza", emoji: "🍕" },
+  { name: "Suşi", emoji: "🍣" },
+  { name: "Makarna", emoji: "🍝" },
+  { name: "Mantı", emoji: "🥟" },
+  { name: "Burger", emoji: "🍔" },
+  { name: "Kebap", emoji: "🍢" },
+  { name: "Lahmacun", emoji: "🫓" },
+  { name: "Izgara", emoji: "🥩" },
+  { name: "Çiğ Köfte", emoji: "🌯" },
+  { name: "Kumpir", emoji: "🥔" },
+  { name: "Tantuni", emoji: "🌮" },
+  { name: "Tavuk", emoji: "🍗" },
+  { name: "Köfte", emoji: "🧆" },
+];
+
+const ROUND_NAMES = { 16: "İlk 16", 8: "Çeyrek Final", 4: "Yarı Final", 2: "FİNAL" };
+function shuffle(arr) { const a=[...arr]; for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; }
+function rollDice() { return Math.floor(Math.random()*6)+1; }
+
+const DiceFace = ({value,size=48,color="#fff"}) => {
+  const dots={1:[[50,50]],2:[[25,25],[75,75]],3:[[25,25],[50,50],[75,75]],4:[[25,25],[75,25],[25,75],[75,75]],5:[[25,25],[75,25],[50,50],[25,75],[75,75]],6:[[25,25],[75,25],[25,50],[75,50],[25,75],[75,75]]};
+  return <svg width={size} height={size} viewBox="0 0 100 100"><rect x="2" y="2" width="96" height="96" rx="16" fill={color} stroke="#0008" strokeWidth="3"/>{(dots[value]||[]).map(([cx,cy],i)=><circle key={i} cx={cx} cy={cy} r="10" fill="#1a1a2e"/>)}</svg>;
+};
+
+const ConfettiCanvas = ({active}) => {
+  const ref=useRef(null);
+  useEffect(()=>{
+    if(!active||!ref.current)return;
+    const canvas=ref.current,ctx=canvas.getContext("2d");
+    canvas.width=canvas.offsetWidth;canvas.height=canvas.offsetHeight;
+    const particles=Array.from({length:80},()=>({x:Math.random()*canvas.width,y:Math.random()*canvas.height-canvas.height,r:Math.random()*6+3,color:["#ff6b35","#ffd166","#06d6a0","#118ab2","#ef476f","#ffc0cb"][Math.floor(Math.random()*6)],vy:Math.random()*3+2,vx:(Math.random()-0.5)*2,rot:Math.random()*360,vr:(Math.random()-0.5)*8}));
+    let frame;const draw=()=>{ctx.clearRect(0,0,canvas.width,canvas.height);let alive=false;particles.forEach(p=>{p.y+=p.vy;p.x+=p.vx;p.rot+=p.vr;if(p.y<canvas.height+20)alive=true;ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.rot*Math.PI/180);ctx.fillStyle=p.color;ctx.fillRect(-p.r,-p.r/2,p.r*2,p.r);ctx.restore();});if(alive)frame=requestAnimationFrame(draw);};
+    draw();return()=>cancelAnimationFrame(frame);
+  },[active]);
+  return <canvas ref={ref} style={{position:"fixed",top:0,left:0,width:"100%",height:"100%",pointerEvents:"none",zIndex:999}}/>;
+};
+
+const SpinWheel = ({ items, onResult }) => {
+  const canvasRef = useRef(null);
+  const [spinning, setSpinning] = useState(false);
+  const [result, setResult] = useState(null);
+  const angleRef = useRef(0);
+  const segAngle = 360 / items.length;
+  const colors = ["#e94560","#118ab2","#06d6a0","#ffd166","#ff6b35","#ef476f","#9b59b6","#1abc9c","#e67e22","#3498db","#e74c3c","#2ecc71","#f39c12","#8e44ad","#16a085","#d35400"];
+
+  const drawWheel = (angle) => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const ctx = canvas.getContext("2d");
+    const size = canvas.width;
+    const cx = size/2, cy = size/2, r = size/2 - 8;
+    ctx.clearRect(0, 0, size, size);
+    items.forEach((item, i) => {
+      const start = (i * segAngle - 90 + angle) * Math.PI / 180;
+      const end = ((i+1) * segAngle - 90 + angle) * Math.PI / 180;
+      ctx.beginPath(); ctx.moveTo(cx, cy);
+      ctx.arc(cx, cy, r, start, end); ctx.closePath();
+      ctx.fillStyle = colors[i % colors.length]; ctx.fill();
+      ctx.strokeStyle = "#fff3"; ctx.lineWidth = 2; ctx.stroke();
+      const mid = (start + end) / 2;
+      const tx = cx + Math.cos(mid) * r * 0.62;
+      const ty = cy + Math.sin(mid) * r * 0.62;
+      ctx.save(); ctx.translate(tx, ty); ctx.rotate(mid + Math.PI/2);
+      ctx.fillStyle = "#fff"; ctx.font = "bold 11px 'Baloo 2',sans-serif";
+      ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.fillText(item.emoji, 0, -8);
+      ctx.font = "bold 9px 'Baloo 2',sans-serif";
+      ctx.fillText(item.name, 0, 6);
+      ctx.restore();
+    });
+    ctx.beginPath(); ctx.arc(cx,cy,18,0,Math.PI*2);
+    ctx.fillStyle="#1a1a2e"; ctx.fill();
+    ctx.strokeStyle="#fff4"; ctx.lineWidth=2; ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(cx-12, 4); ctx.lineTo(cx+12, 4); ctx.lineTo(cx, 22); ctx.closePath();
+    ctx.fillStyle="#ffd166"; ctx.fill();
+    ctx.strokeStyle="#1a1a2e"; ctx.lineWidth=2; ctx.stroke();
+  };
+
+  useEffect(() => { drawWheel(0); }, []);
+
+  const spin = () => {
+    if (spinning) return;
+    setSpinning(true);
+    const totalRotation = 1800 + Math.random() * 1800;
+    const duration = 4000;
+    const start = performance.now();
+    const startAngle = angleRef.current;
+    const animate = (now) => {
+      const elapsed = now - start;
+      const progress = Math.min(elapsed / duration, 1);
+      const eased = 1 - Math.pow(1 - progress, 3);
+      const currentAngle = startAngle + totalRotation * eased;
+      angleRef.current = currentAngle;
+      drawWheel(currentAngle);
+      if (progress < 1) { requestAnimationFrame(animate); }
+      else {
+        const finalAngle = ((currentAngle % 360) + 360) % 360;
+        const winIndex = Math.floor(((360 - finalAngle) % 360) / segAngle) % items.length;
+        setResult(items[winIndex]);
+        setSpinning(false);
+        setTimeout(() => onResult(items[winIndex]), 1500);
+      }
+    };
+    requestAnimationFrame(animate);
+  };
+
+  return (
+    <div style={{textAlign:"center"}}>
+      <div style={{fontSize:16,fontWeight:700,marginBottom:12,color:"#ffd166"}}>
+        🃏 Joker kazandı! Çarkı çevir!
+      </div>
+      <div style={{position:"relative",display:"inline-block"}}>
+        <canvas ref={canvasRef} width={300} height={300} style={{borderRadius:"50%",boxShadow:"0 0 40px #ffd16640"}}/>
+      </div>
+      {!result && (
+        <button onClick={spin} disabled={spinning} style={{
+          display:"block",width:"100%",marginTop:16,padding:"14px 0",border:"none",borderRadius:16,
+          background:spinning?"#555":"linear-gradient(135deg,#ffd166,#ff6b35)",
+          color:spinning?"#999":"#1a1a2e",fontSize:18,fontWeight:800,
+          fontFamily:"'Baloo 2',sans-serif",cursor:spinning?"default":"pointer",
+          boxShadow:"0 6px 20px #ffd16640",
+        }}>
+          {spinning ? "Çark dönüyor..." : "🎡 ÇARKI ÇEVİR!"}
+        </button>
+      )}
+      {result && (
+        <div style={{marginTop:16,fontSize:14,fontWeight:700,color:"#06d6a0"}}>
+          🎉 Çark sonucu: {result.emoji} {result.name}!
+        </div>
+      )}
+    </div>
+  );
+};
+
+const BracketView = ({bracketData, onClose}) => {
+  const rounds=[{key:"r16",label:"İlk 16",slots:8},{key:"qf",label:"Çeyrek Final",slots:4},{key:"sf",label:"Yarı Final",slots:2},{key:"final",label:"Final",slots:1}];
+  const champ=bracketData.final?.[0]?.winner||null;
+  return (
+    <div style={{position:"fixed",top:0,left:0,right:0,bottom:0,background:"linear-gradient(145deg,#1a1a2e,#0f3460)",zIndex:200,overflowY:"auto",fontFamily:"'Baloo 2',sans-serif",color:"#fff"}}>
+      <div style={{position:"sticky",top:0,zIndex:10,background:"linear-gradient(180deg,#e94560,#c73350)",padding:"16px",textAlign:"center",borderRadius:"0 0 20px 20px",boxShadow:"0 4px 20px #e9456040"}}>
+        <div style={{fontSize:18,fontWeight:800}}>🏆 Turnuva Diyagramı</div>
+        <button onClick={onClose} style={{position:"absolute",right:16,top:14,background:"#fff2",border:"none",color:"#fff",width:36,height:36,borderRadius:18,fontSize:18,cursor:"pointer",fontFamily:"'Baloo 2',sans-serif",fontWeight:700}}>✕</button>
+      </div>
+      <div style={{padding:"20px 12px 40px"}}>
+        {champ && (
+          <div style={{textAlign:"center",marginBottom:24,background:"linear-gradient(135deg,#ffd16620,#ff6b3520)",border:"2px solid #ffd166",borderRadius:16,padding:"12px"}}>
+            <div style={{fontSize:36}}>{champ.emoji}</div>
+            <div style={{fontSize:16,fontWeight:800,color:"#ffd166"}}>🏆 {champ.name}</div>
+          </div>
+        )}
+        {rounds.map(round=>{
+          const matches=bracketData[round.key]||[];
+          if(matches.length===0) return null;
+          return (
+            <div key={round.key} style={{marginBottom:20}}>
+              <div style={{fontSize:13,fontWeight:700,opacity:0.5,textTransform:"uppercase",letterSpacing:2,marginBottom:8,textAlign:"center"}}>{round.label}</div>
+              <div style={{display:"grid",gridTemplateColumns:round.slots<=2?"1fr":"1fr 1fr",gap:8}}>
+                {matches.map((m,i)=>{
+                  if(!m) return null;
+                  const aWon=m.winner&&m.winner.name===m.a.name, bWon=m.winner&&m.winner.name===m.b.name;
+                  return (
+                    <div key={i} style={{background:"#ffffff08",borderRadius:12,border:"1px solid #fff1",overflow:"hidden"}}>
+                      <div style={{display:"flex",alignItems:"center",gap:6,padding:"8px 10px",background:aWon?"#06d6a015":bWon?"#ff000008":"transparent",borderBottom:"1px solid #fff1"}}>
+                        <span style={{fontSize:16}}>{m.a.emoji}</span>
+                        <span style={{flex:1,fontSize:11,fontWeight:aWon?800:400,color:aWon?"#06d6a0":bWon?"#ff6b6b":"#fffc"}}>{m.a.name}</span>
+                        {m.winner&&<span style={{fontSize:11,fontWeight:700,color:aWon?"#06d6a0":"#ff6b6b"}}>{m.scoreA}</span>}
+                      </div>
+                      <div style={{display:"flex",alignItems:"center",gap:6,padding:"8px 10px",background:bWon?"#06d6a015":aWon?"#ff000008":"transparent"}}>
+                        <span style={{fontSize:16}}>{m.b.emoji}</span>
+                        <span style={{flex:1,fontSize:11,fontWeight:bWon?800:400,color:bWon?"#06d6a0":aWon?"#ff6b6b":"#fffc"}}>{m.b.name}</span>
+                        {m.winner&&<span style={{fontSize:11,fontWeight:700,color:bWon?"#06d6a0":"#ff6b6b"}}>{m.scoreB}</span>}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+};
+
+function YemekSavasi() {
+  const [phase, setPhase] = useState("intro");
+  const [bracket, setBracket] = useState([]);
+  const [matchIndex, setMatchIndex] = useState(0);
+  const [votes, setVotes] = useState({});
+  const [diceResult, setDiceResult] = useState(null);
+  const [winners, setWinners] = useState([]);
+  const [roundName, setRoundName] = useState("");
+  const [roundKey, setRoundKey] = useState("r16");
+  const [history, setHistory] = useState([]);
+  const [rolling, setRolling] = useState(false);
+  const [animDice, setAnimDice] = useState([1,1]);
+  const [champion, setChampion] = useState(null);
+  const [showBracket, setShowBracket] = useState(false);
+  const [bracketData, setBracketData] = useState({r16:[],qf:[],sf:[],final:[]});
+  const [gameMode, setGameMode] = useState("multiply");
+  const [jokerOriginal, setJokerOriginal] = useState(null);
+  const [tournamentFoods, setTournamentFoods] = useState(FOODS);
+
+  const getRK = (n) => n===16?"r16":n===8?"qf":n===4?"sf":"final";
+  const font = `'Baloo 2','Segoe UI',sans-serif`;
+
+  const goToJokerSelect = () => { setPhase("jokerSelect"); };
+
+  const selectJoker = (food) => {
+    setJokerOriginal(food);
+    const newFoods = FOODS.map(f => f.name===food.name ? {name:"Joker",emoji:"🃏"} : f);
+    setTournamentFoods(newFoods);
+    const shuffled = shuffle(newFoods);
+    const pairs = [];
+    for(let i=0;i<shuffled.length;i+=2) pairs.push([shuffled[i],shuffled[i+1]]);
+    setBracket(pairs);setMatchIndex(0);setVotes({});setDiceResult(null);
+    setWinners([]);setHistory([]);setRoundName(ROUND_NAMES[16]);
+    setRoundKey("r16");setPhase("voting");setChampion(null);
+    setBracketData({r16:pairs.map(([a,b])=>({a,b,winner:null,scoreA:0,scoreB:0})),qf:[],sf:[],final:[]});
+  };
+
+  const skipJoker = () => {
+    setJokerOriginal(null);setTournamentFoods(FOODS);
+    const shuffled = shuffle(FOODS);
+    const pairs = [];
+    for(let i=0;i<shuffled.length;i+=2) pairs.push([shuffled[i],shuffled[i+1]]);
+    setBracket(pairs);setMatchIndex(0);setVotes({});setDiceResult(null);
+    setWinners([]);setHistory([]);setRoundName(ROUND_NAMES[16]);
+    setRoundKey("r16");setPhase("voting");setChampion(null);
+    setBracketData({r16:pairs.map(([a,b])=>({a,b,winner:null,scoreA:0,scoreB:0})),qf:[],sf:[],final:[]});
+  };
+
+  const match = bracket[matchIndex];
+  const castVote = (fn) => setVotes(v=>({...v,[fn]:(v[fn]||0)+1}));
+
+  const doRoll = () => {
+    if(!match) return;
+    const [a,b]=match;
+    const va=votes[a.name]||0, vb=votes[b.name]||0;
+    if(va+vb===0) return;
+    setRolling(true);
+    let tick=0;
+    const interval=setInterval(()=>{
+      setAnimDice([rollDice(),rollDice()]); tick++;
+      if(tick>12){
+        clearInterval(interval);
+        const da=rollDice(),db=rollDice();
+        setAnimDice([da,db]);
+        const scoreA=gameMode==="bonus"?va+da:va*da;
+        const scoreB=gameMode==="bonus"?vb+db:vb*db;
+        let winner,loser;
+        if(scoreA>scoreB){winner=a;loser=b;}
+        else if(scoreB>scoreA){winner=b;loser=a;}
+        else{winner=va>=vb?a:b;loser=va>=vb?b:a;}
+        const result={a,b,va,vb,da,db,scoreA,scoreB,winner,loser};
+        setDiceResult(result);setRolling(false);setPhase("result");
+        setBracketData(prev=>{const u={...prev};const arr=[...(u[roundKey]||[])];arr[matchIndex]={a,b,winner,scoreA,scoreB};u[roundKey]=arr;return u;});
+      }
+    },100);
+  };
+
+  const nextMatch = () => {
+    const w=diceResult.winner;
+    const nw=[...winners,w];
+    const nh=[...history,{...diceResult,round:roundName}];
+    setHistory(nh);
+    if(matchIndex+1<bracket.length){
+      setWinners(nw);setMatchIndex(matchIndex+1);setVotes({});setDiceResult(null);setPhase("voting");
+    } else {
+      if(nw.length===1){
+        const champ=nw[0];
+        setChampion(champ);
+        if(jokerOriginal && champ.name==="Joker"){ setPhase("jokerWheel"); }
+        else { setPhase("champion"); }
+        return;
+      }
+      const pairs=[];
+      for(let i=0;i<nw.length;i+=2) pairs.push([nw[i],nw[i+1]]);
+      const nrk=getRK(nw.length);
+      setBracketData(prev=>{const u={...prev};u[nrk]=pairs.map(([a,b])=>({a,b,winner:null,scoreA:0,scoreB:0}));return u;});
+      setBracket(pairs);setMatchIndex(0);setVotes({});setDiceResult(null);
+      setWinners([]);setRoundName(ROUND_NAMES[pairs.length*2]||"Tur");setRoundKey(nrk);setPhase("voting");
+    }
+  };
+
+  const handleWheelResult = (food) => { setChampion(food); setPhase("champion"); };
+  const noVotes = match && ((votes[match[0].name]||0)+(votes[match[1].name]||0))===0;
+
+  return (
+    <React.Fragment>
+      <ConfettiCanvas active={phase==="champion"}/>
+      {showBracket && <BracketView bracketData={bracketData} onClose={()=>setShowBracket(false)}/>}
+      <div style={{minHeight:"100vh",background:"linear-gradient(145deg,#1a1a2e 0%,#16213e 40%,#0f3460 100%)",fontFamily:font,color:"#fff",padding:"0 0 40px 0",overflowX:"hidden"}}>
+        <div style={{textAlign:"center",padding:"28px 16px 12px",background:"linear-gradient(180deg,#e94560,#c73350)",borderRadius:"0 0 32px 32px",boxShadow:"0 8px 32px #e9456040"}}>
+          <div style={{fontSize:14,letterSpacing:4,opacity:0.8,textTransform:"uppercase",fontWeight:600}}>🍽️ Yemek Savaşı 🍽️</div>
+          <div style={{fontSize:26,fontWeight:800,marginTop:4}}>Turnuva</div>
+          {phase!=="intro" && phase!=="jokerSelect" && (
+            <div style={{display:"flex",justifyContent:"center",gap:8,marginTop:8,flexWrap:"wrap"}}>
+              {phase!=="champion" && phase!=="jokerWheel" && (
+                <div style={{background:"#fff2",padding:"4px 18px",borderRadius:20,fontSize:13,fontWeight:700,letterSpacing:1}}>
+                  {roundName} — Maç {matchIndex+1}/{bracket.length}
+                </div>
+              )}
+              <button onClick={()=>setShowBracket(true)} style={{background:"#fff3",border:"none",color:"#fff",padding:"4px 14px",borderRadius:20,fontSize:13,fontWeight:700,cursor:"pointer",fontFamily:font}}>
+                📊 Diyagram
+              </button>
+              <div style={{background:gameMode==="bonus"?"#06d6a030":"#e9456030",padding:"4px 12px",borderRadius:20,fontSize:11,fontWeight:700,color:gameMode==="bonus"?"#06d6a0":"#ffd166"}}>
+                {gameMode==="bonus"?"🛡️ Dengeli":"⚡ Çarpma"}
+              </div>
+              {jokerOriginal && (
+                <div style={{background:"#9b59b630",padding:"4px 12px",borderRadius:20,fontSize:11,fontWeight:700,color:"#c39bd3"}}>
+                  🃏 Joker aktif
+                </div>
+              )}
+            </div>
+          )}
+        </div>
+
+        <div style={{maxWidth:420,margin:"0 auto",padding:"0 16px"}}>
+
+          {phase==="intro" && (
+            <div style={{textAlign:"center",marginTop:36}}>
+              <div style={{fontSize:54,marginBottom:12}}>⚔️</div>
+              <div style={{fontSize:17,opacity:0.85,lineHeight:1.6,marginBottom:8}}>16 yemek karşı karşıya!</div>
+              <div style={{fontSize:14,opacity:0.6,lineHeight:1.6,marginBottom:28}}>Her maçta oy ver, zar at ve favorini şampiyon yap!</div>
+              <div style={{display:"grid",gridTemplateColumns:"repeat(4,1fr)",gap:8,marginBottom:28}}>
+                {FOODS.map(f=>(
+                  <div key={f.name} style={{background:"#ffffff10",borderRadius:14,padding:"10px 4px",textAlign:"center",border:"1px solid #fff1"}}>
+                    <div style={{fontSize:28}}>{f.emoji}</div>
+                    <div style={{fontSize:11,marginTop:4,fontWeight:600,opacity:0.85}}>{f.name}</div>
+                  </div>
+                ))}
+              </div>
+              <div style={{marginBottom:20}}>
+                <div style={{fontSize:13,opacity:0.6,marginBottom:10,fontWeight:600}}>Oyun Modu</div>
+                <div style={{display:"flex",gap:8,justifyContent:"center"}}>
+                  {[{key:"multiply",label:"⚡ Çarpma",desc:"Oy × Zar",color:"#e94560"},{key:"bonus",label:"🛡️ Dengeli",desc:"Oy + Zar",color:"#06d6a0"}].map(m=>(
+                    <button key={m.key} onClick={()=>setGameMode(m.key)} style={{
+                      flex:1,padding:"12px 8px",border:gameMode===m.key?"2px solid "+m.color:"2px solid #fff2",
+                      borderRadius:14,cursor:"pointer",fontFamily:font,
+                      background:gameMode===m.key?m.color+"20":"#ffffff08",
+                      color:gameMode===m.key?m.color:"#fff9",textAlign:"center",
+                    }}>
+                      <div style={{fontSize:15,fontWeight:800}}>{m.label}</div>
+                      <div style={{fontSize:11,opacity:0.7,marginTop:2}}>{m.desc}</div>
+                    </button>
+                  ))}
+                </div>
+              </div>
+              <button onClick={goToJokerSelect} style={{background:"linear-gradient(135deg,#e94560,#ff6b35)",border:"none",color:"#fff",fontSize:18,fontWeight:800,fontFamily:font,padding:"16px 48px",borderRadius:50,cursor:"pointer",boxShadow:"0 6px 24px #e9456050",letterSpacing:1}}>
+                BAŞLAT 🔥
+              </button>
+            </div>
+          )}
+
+          {phase==="jokerSelect" && (
+            <div style={{textAlign:"center",marginTop:28}}>
+              <div style={{fontSize:42,marginBottom:8}}>🃏</div>
+              <div style={{fontSize:20,fontWeight:800,marginBottom:6}}>Joker Seç!</div>
+              <div style={{fontSize:13,opacity:0.6,lineHeight:1.6,marginBottom:20}}>
+                Bir yemeği Joker yap — kimliği gizlensin!<br/>
+                Joker kazanırsa çark çevrilecek!
+              </div>
+              <div style={{display:"grid",gridTemplateColumns:"repeat(4,1fr)",gap:8,marginBottom:20}}>
+                {FOODS.map(f=>(
+                  <button key={f.name} onClick={()=>selectJoker(f)} style={{
+                    background:"#ffffff10",borderRadius:14,padding:"10px 4px",textAlign:"center",
+                    border:"2px solid #fff1",cursor:"pointer",color:"#fff",fontFamily:font,
+                  }}>
+                    <div style={{fontSize:28}}>{f.emoji}</div>
+                    <div style={{fontSize:10,marginTop:4,fontWeight:600,opacity:0.85}}>{f.name}</div>
+                  </button>
+                ))}
+              </div>
+              <button onClick={skipJoker} style={{
+                background:"#ffffff10",border:"1px solid #fff2",color:"#fff9",
+                fontSize:14,fontWeight:700,fontFamily:font,padding:"12px 32px",
+                borderRadius:30,cursor:"pointer",
+              }}>
+                Jokersiz devam et ➡️
+              </button>
+            </div>
+          )}
+
+          {phase==="voting" && match && (
+            <div style={{marginTop:28}}>
+              <div style={{textAlign:"center",fontSize:13,opacity:0.6,marginBottom:16,fontWeight:600}}>Oyunu ver, sonra zarları at!</div>
+              <div style={{display:"flex",gap:12,justifyContent:"center",alignItems:"stretch"}}>
+                {match.map((food,idx)=>(
+                  <div key={food.name} style={{flex:1}}>
+                    <div style={{
+                      background:idx===0?"linear-gradient(160deg,#e94560,#c2185b)":"linear-gradient(160deg,#118ab2,#0a6e8f)",
+                      borderRadius:20,padding:"24px 8px 16px",textAlign:"center",minHeight:160,
+                      display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center",
+                      boxShadow:"0 8px 28px "+(idx===0?"#e9456030":"#118ab230"),border:"2px solid #fff1",
+                    }}>
+                      <div style={{fontSize:56}}>{food.emoji}</div>
+                      <div style={{fontSize:20,fontWeight:800,marginTop:8}}>{food.name}</div>
+                      <div style={{marginTop:12,background:"#fff2",borderRadius:30,padding:"4px 16px",fontSize:14,fontWeight:700}}>
+                        🗳️ {votes[food.name]||0} oy
+                      </div>
+                    </div>
+                    <button onClick={()=>castVote(food.name)} style={{
+                      width:"100%",marginTop:10,padding:"12px 0",border:"none",borderRadius:14,
+                      background:idx===0?"#e94560":"#118ab2",color:"#fff",fontSize:15,fontWeight:700,
+                      fontFamily:font,cursor:"pointer",boxShadow:"0 4px 12px #0004",
+                    }}>+1 OY</button>
+                  </div>
+                ))}
+              </div>
+              <div style={{textAlign:"center",margin:"10px 0 0",fontSize:28,fontWeight:800,opacity:0.3}}>⚔️</div>
+              <button onClick={doRoll} style={{
+                display:"block",width:"100%",marginTop:10,padding:"16px 0",border:"none",borderRadius:16,
+                background:noVotes?"#555":"linear-gradient(135deg,#ffd166,#ff6b35)",
+                color:noVotes?"#999":"#1a1a2e",fontSize:18,fontWeight:800,fontFamily:font,
+                cursor:"pointer",boxShadow:"0 6px 20px #ffd16640",letterSpacing:1,
+              }}>
+                {noVotes?"⚠️ Önce oy ver!":"🎲 ZARLARI AT!"}
+              </button>
+            </div>
+          )}
+
+          {rolling && match && (
+            <div style={{position:"fixed",top:0,left:0,right:0,bottom:0,background:"#000c",display:"flex",alignItems:"center",justifyContent:"center",zIndex:100}}>
+              <div style={{textAlign:"center"}}>
+                <div style={{fontSize:22,fontWeight:700,marginBottom:20,opacity:0.9}}>Zarlar atılıyor...</div>
+                <div style={{display:"flex",gap:32,justifyContent:"center"}}>
+                  {[0,1].map(idx=>(
+                    <div key={idx}>
+                      <div style={{fontSize:13,marginBottom:8,opacity:0.7}}>{match[idx].name}</div>
+                      <div style={{animation:"shake "+(0.1+idx*0.02)+"s infinite"}}>
+                        <DiceFace value={animDice[idx]} size={64} color={idx===0?"#e94560":"#118ab2"}/>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+              <style>{"@keyframes shake{0%,100%{transform:rotate(-8deg)}50%{transform:rotate(8deg)}}"}</style>
+            </div>
+          )}
+
+          {phase==="result" && diceResult && (
+            <div style={{marginTop:28,textAlign:"center"}}>
+              <div style={{background:"#ffffff08",borderRadius:20,padding:20,border:"1px solid #fff1"}}>
+                {diceResult.scoreA===diceResult.scoreB && (
+                  <div style={{background:"#ffd16620",border:"1px solid #ffd166",borderRadius:10,padding:"6px 12px",marginBottom:14,fontSize:12,fontWeight:700,color:"#ffd166"}}>
+                    ⚖️ Berabere! Daha çok oy alan kazandı
+                  </div>
+                )}
+                <div style={{display:"flex",justifyContent:"center",gap:20,marginBottom:16}}>
+                  {[diceResult.a,diceResult.b].map((food,idx)=>{
+                    const isW=food.name===diceResult.winner.name;
+                    const v=idx===0?diceResult.va:diceResult.vb;
+                    const d=idx===0?diceResult.da:diceResult.db;
+                    const sc=idx===0?diceResult.scoreA:diceResult.scoreB;
+                    return (
+                      <div key={food.name} style={{flex:1,padding:12,borderRadius:16,background:isW?"#06d6a018":"#ff000010",border:isW?"2px solid #06d6a0":"2px solid #ff000030"}}>
+                        <div style={{fontSize:40}}>{food.emoji}</div>
+                        <div style={{fontSize:16,fontWeight:800,marginTop:4}}>{food.name}</div>
+                        <div style={{marginTop:10}}><DiceFace value={d} size={40} color={idx===0?"#e94560":"#118ab2"}/></div>
+                        <div style={{fontSize:12,marginTop:8,opacity:0.7}}>{gameMode==="bonus"?v+" oy + "+d+" zar":v+" oy × "+d+" zar"}</div>
+                        <div style={{fontSize:24,fontWeight:800,marginTop:4,color:isW?"#06d6a0":"#ff6b6b"}}>{sc}</div>
+                        <div style={{fontSize:12,fontWeight:700,marginTop:4}}>{isW?"✅ KAZANDI!":"❌ ELENDİ"}</div>
+                      </div>
+                    );
+                  })}
+                </div>
+                <div style={{fontSize:14,opacity:0.6,marginTop:4}}>
+                  {diceResult.winner.emoji} {diceResult.winner.name} bir sonraki tura geçiyor!
+                </div>
+              </div>
+              <button onClick={nextMatch} style={{
+                marginTop:20,padding:"14px 40px",border:"none",borderRadius:16,
+                background:"linear-gradient(135deg,#06d6a0,#118ab2)",color:"#fff",
+                fontSize:16,fontWeight:800,fontFamily:font,cursor:"pointer",boxShadow:"0 6px 20px #06d6a030",
+              }}>
+                {matchIndex+1<bracket.length?"SONRAKİ MAÇ ➡️":"SONRAKİ TUR ➡️"}
+              </button>
+            </div>
+          )}
+
+          {phase==="jokerWheel" && (
+            <div style={{marginTop:28}}>
+              <SpinWheel items={FOODS} onResult={handleWheelResult}/>
+            </div>
+          )}
+
+          {phase==="champion" && champion && (
+            <div style={{textAlign:"center",marginTop:40}}>
+              <div style={{fontSize:16,opacity:0.7,fontWeight:600,letterSpacing:2,textTransform:"uppercase"}}>🏆 Şampiyon 🏆</div>
+              <div style={{fontSize:80,marginTop:16,filter:"drop-shadow(0 0 24px #ffd16680)"}}>{champion.emoji}</div>
+              <div style={{fontSize:36,fontWeight:800,marginTop:8,background:"linear-gradient(135deg,#ffd166,#ff6b35)",WebkitBackgroundClip:"text",WebkitTextFillColor:"transparent"}}>{champion.name}</div>
+              {jokerOriginal && champion.name!=="Joker" && history.some(h=>h.a.name==="Joker"||h.b.name==="Joker") && (
+                <div style={{fontSize:13,opacity:0.7,marginTop:6,color:"#c39bd3"}}>
+                  🃏 Joker ({jokerOriginal.emoji} {jokerOriginal.name}) çarktan belirlendi!
+                </div>
+              )}
+              <div style={{fontSize:14,opacity:0.5,marginTop:8}}>Tüm rakiplerini yenerek şampiyon oldu!</div>
+              <div style={{display:"flex",gap:8,justifyContent:"center",marginTop:20,flexWrap:"wrap"}}>
+                <button onClick={()=>setShowBracket(true)} style={{padding:"14px 28px",border:"none",borderRadius:50,background:"linear-gradient(135deg,#118ab2,#06d6a0)",color:"#fff",fontSize:15,fontWeight:800,fontFamily:font,cursor:"pointer",boxShadow:"0 6px 20px #118ab230"}}>
+                  📊 Diyagram
+                </button>
+                <button onClick={()=>{setPhase("intro");setJokerOriginal(null);}} style={{padding:"14px 28px",border:"none",borderRadius:50,background:"linear-gradient(135deg,#e94560,#ff6b35)",color:"#fff",fontSize:15,fontWeight:800,fontFamily:font,cursor:"pointer",boxShadow:"0 6px 24px #e9456050"}}>
+                  🔄 Tekrar
+                </button>
+              </div>
+              <div style={{marginTop:24,textAlign:"left",background:"#ffffff08",borderRadius:16,padding:16,border:"1px solid #fff1"}}>
+                <div style={{fontSize:14,fontWeight:700,marginBottom:12,opacity:0.7}}>📋 Maç Sonuçları</div>
+                {history.map((h,i)=>(
+                  <div key={i} style={{display:"flex",alignItems:"center",gap:8,padding:"6px 0",borderBottom:i<history.length-1?"1px solid #fff1":"none",fontSize:13}}>
+                    <span style={{opacity:0.4,fontSize:11,width:60,flexShrink:0}}>{h.round}</span>
+                    <span style={{fontWeight:h.winner.name===h.a.name?800:400,color:h.winner.name===h.a.name?"#06d6a0":"#ff6b6b"}}>{h.a.emoji}{h.a.name}</span>
+                    <span style={{opacity:0.4}}>{h.scoreA}-{h.scoreB}</span>
+                    <span style={{fontWeight:h.winner.name===h.b.name?800:400,color:h.winner.name===h.b.name?"#06d6a0":"#ff6b6b"}}>{h.b.emoji}{h.b.name}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
+      </div>
+    </React.Fragment>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<YemekSavasi/>);
+</script>
+</body>
+</html>

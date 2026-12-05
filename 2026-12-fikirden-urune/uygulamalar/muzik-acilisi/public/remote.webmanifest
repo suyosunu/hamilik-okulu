@@ -1,0 +1,9 @@
+{
+  "name": "DJ Kumanda",
+  "short_name": "DJ Kumanda",
+  "display": "standalone",
+  "orientation": "landscape",
+  "background_color": "#07090d",
+  "theme_color": "#07090d",
+  "icons": [{ "src": "/remote-icon.png", "sizes": "180x180", "type": "image/png" }]
+}

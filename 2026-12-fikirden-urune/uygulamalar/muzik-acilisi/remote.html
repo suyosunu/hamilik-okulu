@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="tr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="DJ Kumanda" />
+    <meta name="theme-color" content="#07090d" />
+    <link rel="apple-touch-icon" href="/remote-icon.png" />
+    <link rel="manifest" href="/remote.webmanifest" />
+    <title>DJ Kumanda</title>
+  </head>
+  <body>
+    <script>
+      // iPad'de hata olursa ekranda göster ve bilgisayardaki sunucu terminaline yaz (uzaktan teşhis için).
+      // Modüller yüklenmeden önce çalışsın diye düz (modül olmayan) betik.
+      (function () {
+        var sentUa = false;
+        function report(msg) {
+          try {
+            var box = document.getElementById('remote-error');
+            if (!box) {
+              box = document.createElement('pre');
+              box.id = 'remote-error';
+              box.style.cssText = 'position:fixed;left:0;right:0;bottom:0;z-index:99;margin:0;padding:12px;background:#5a0d16;color:#fff;font:13px/1.4 monospace;white-space:pre-wrap;max-height:60%;overflow:auto';
+              document.body.appendChild(box);
+            }
+            box.textContent += msg + '\n';
+          } catch (e) {}
+          try {
+            var body = (sentUa ? '' : 'UA: ' + navigator.userAgent + '\n') + msg;
+            sentUa = true;
+            fetch('/remote-log', { method: 'POST', headers: { 'content-type': 'text/plain' }, body: body.slice(0, 4000) });
+          } catch (e) {}
+        }
+        window.__remoteReport = report;
+        window.addEventListener('error', function (e) {
+          var t = e.target;
+          if (t && t !== window && (t.src || t.href)) report('Yüklenemedi: ' + (t.src || t.href));
+          else report('Hata: ' + e.message + ' @ ' + (e.filename || '') + ':' + (e.lineno || '') + ':' + (e.colno || '') + (e.error && e.error.stack ? '\n' + e.error.stack : ''));
+        }, true);
+        window.addEventListener('unhandledrejection', function (e) {
+          var r = e.reason;
+          report('Hata (promise): ' + (r && (r.stack || r.message) || r));
+        });
+        // 6 sn sonra hâlâ hiçbir şey çizilmediyse bunu da bildir
+        setTimeout(function () {
+          var root = document.getElementById('root');
+          if (root && root.children.length === 0) report('6 sn geçti, sayfa çizilmedi (root boş).');
+        }, 6000);
+      })();
+    </script>
+    <div id="root"></div>
+    <script type="module" src="/src/apps/remote/main.tsx"></script>
+  </body>
+</html>

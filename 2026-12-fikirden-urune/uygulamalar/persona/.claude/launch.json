@@ -1,0 +1,1 @@
+﻿{ "version": "0.0.1", "configurations": [ { "name": "persona", "runtimeExecutable": "node", "runtimeArgs": ["server.js"], "port": 5304 } ] }

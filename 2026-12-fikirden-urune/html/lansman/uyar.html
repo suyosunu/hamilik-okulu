@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Uyar: her ilana, kendi CV'n</title>
+  <meta name="description" content="Uyar, staj arayan öğrencinin CV'sini başvurduğu ilana göre düzenler. CV'de olmayan hiçbir şeyi eklemez.">
+  <style>
+    :root {
+      --zemin: #f4f5f7;
+      --kart: #ffffff;
+      --yazi: #111418;
+      --soluk: #47505c;
+      --ana: #0b3d91;
+      --ana-koyu: #072a66;
+      --var: #135b2a;
+      --var-zemin: #dff3e4;
+      --yok: #8a4b00;
+      --yok-zemin: #ffe9cc;
+      --cizgi: #cdd3db;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--zemin);
+      color: var(--yazi);
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      font-size: 19px;
+      line-height: 1.5;
+    }
+    .sayfa { max-width: 1040px; margin: 0 auto; padding: 0 20px 56px; }
+
+    .ust { padding: 22px 0; font-weight: 800; font-size: 26px; color: var(--ana); letter-spacing: 0.02em; }
+
+    .vaat { padding: 32px 0 40px; }
+    .vaat h1 { margin: 0 0 14px; font-size: clamp(36px, 6vw, 60px); line-height: 1.1; }
+    .vaat p { margin: 0; max-width: 660px; font-size: 22px; color: var(--soluk); }
+
+    .karsilastirma {
+      background: var(--kart);
+      border: 1px solid var(--cizgi);
+      border-radius: 14px;
+      padding: 28px;
+    }
+    .karsilastirma h2 { margin: 0 0 4px; font-size: 24px; }
+    .karsilastirma .ornek-notu { margin: 0 0 22px; color: var(--soluk); font-size: 16px; }
+
+    .sutunlar { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+    .sutun { border: 2px solid var(--cizgi); border-radius: 12px; padding: 20px; }
+    .sutun.sonra { border-color: var(--ana); }
+    .sutun h3 { margin: 0; font-size: 18px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--soluk); }
+    .puan { margin: 6px 0 14px; font-size: 54px; font-weight: 800; line-height: 1; }
+    .puan small { font-size: 22px; font-weight: 600; color: var(--soluk); }
+    .sonra .puan { color: var(--ana); }
+
+    ul.liste { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; font-size: 17px; }
+    ul.liste li { display: flex; gap: 10px; align-items: baseline; }
+    .isaret { flex: none; width: 1.4em; height: 1.4em; border-radius: 50%; display: inline-grid; place-items: center; font-size: 14px; font-weight: 800; }
+    .gorunuyor .isaret { background: var(--var-zemin); color: var(--var); }
+    .gorunmuyor { color: var(--soluk); }
+    .gorunmuyor .isaret { background: #eceff3; color: var(--soluk); }
+
+    .kalan {
+      margin: 22px 0 0;
+      padding: 14px 18px;
+      border-left: 6px solid var(--yok);
+      background: var(--yok-zemin);
+      border-radius: 6px;
+      font-size: 18px;
+    }
+
+    .cagri { text-align: center; padding: 44px 0 8px; }
+    .dugme {
+      display: inline-block;
+      padding: 18px 38px;
+      border-radius: 10px;
+      background: var(--ana);
+      color: #fff;
+      font-size: 22px;
+      font-weight: 700;
+      text-decoration: none;
+    }
+    .dugme:hover { background: var(--ana-koyu); }
+    .dugme:focus-visible { outline: 4px solid #c99a00; outline-offset: 3px; }
+    .cagri p { margin: 14px 0 0; color: var(--soluk); font-size: 16px; }
+
+    @media (max-width: 720px) {
+      body { font-size: 17px; }
+      .sutunlar { grid-template-columns: 1fr; }
+      .karsilastirma { padding: 20px 16px; }
+      .vaat p { font-size: 19px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="sayfa">
+    <header class="ust">Uyar</header>
+
+    <section class="vaat">
+      <h1>Her ilana, kendi CV'n.</h1>
+      <p>Başvuracağın ilanı yapıştır. Uyar, CV'ndeki deneyimi o ilanın diliyle yeniden düzenler. CV'nde olmayan hiçbir şeyi eklemez.</p>
+    </section>
+
+    <section class="karsilastirma" aria-labelledby="uyumBaslik">
+      <h2 id="uyumBaslik">Uyum: ilanın beklentilerinden kaçı CV'nde görünüyor?</h2>
+      <p class="ornek-notu">Örnek: Endüstri mühendisliği 2. sınıf öğrencisi, üretim planlama stajı ilanı. İlanda 7 beklenti var. Kişi ve şirket hayalidir.</p>
+
+      <div class="sutunlar">
+        <div class="sutun once">
+          <h3>Önce</h3>
+          <p class="puan">2 <small>/ 7</small></p>
+          <ul class="liste">
+            <li class="gorunuyor"><span class="isaret" aria-hidden="true">✓</span>Endüstri mühendisliği öğrencisi</li>
+            <li class="gorunuyor"><span class="isaret" aria-hidden="true">✓</span>Excel'de veri analizi</li>
+            <li class="gorunmuyor"><span class="isaret" aria-hidden="true">–</span>Kapasite ve bekleme süresi hesabı</li>
+            <li class="gorunmuyor"><span class="isaret" aria-hidden="true">–</span>Düzenli çalışma</li>
+            <li class="gorunmuyor"><span class="isaret" aria-hidden="true">–</span>Üretim planına destek</li>
+            <li class="gorunmuyor"><span class="isaret" aria-hidden="true">–</span>Hat verimliliği analizi</li>
+            <li class="gorunmuyor"><span class="isaret" aria-hidden="true">–</span>Minitab ya da istatistik programı</li>
+          </ul>
+        </div>
+
+        <div class="sutun sonra">
+          <h3>Sonra</h3>
+          <p class="puan">4 <small>/ 7</small></p>
+          <ul class="liste">
+            <li class="gorunuyor"><span class="isaret" aria-hidden="true">✓</span>Endüstri mühendisliği öğrencisi</li>
+            <li class="gorunuyor"><span class="isaret" aria-hidden="true">✓</span>Excel'de veri analizi</li>
+            <li class="gorunuyor"><span class="isaret" aria-hidden="true">✓</span>Kapasite ve bekleme süresi hesabı</li>
+            <li class="gorunuyor"><span class="isaret" aria-hidden="true">✓</span>Düzenli çalışma</li>
+            <li class="gorunmuyor"><span class="isaret" aria-hidden="true">–</span>Üretim planına destek</li>
+            <li class="gorunmuyor"><span class="isaret" aria-hidden="true">–</span>Hat verimliliği analizi</li>
+            <li class="gorunmuyor"><span class="isaret" aria-hidden="true">–</span>Minitab ya da istatistik programı</li>
+          </ul>
+        </div>
+      </div>
+
+      <p class="kalan"><strong>Kalan 3'ü neden hâlâ eksik?</strong> Çünkü öğrencinin bu deneyimi yok. Uyar onları CV'ye yazmaz. Ayrı bir listede gösterir ve ne yapabileceğini söyler.</p>
+    </section>
+
+    <section class="cagri">
+      <a class="dugme" href="#">Denemeye katıl</a>
+      <p>Deneme ücretsiz. Hesap açman gerekmez.</p>
+    </section>
+  </div>
+</body>
+</html>

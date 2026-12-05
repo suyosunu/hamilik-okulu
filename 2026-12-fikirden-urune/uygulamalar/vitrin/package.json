@@ -1,0 +1,15 @@
+{
+  "name": "vitrin",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Mahalle esnafı için günlük Instagram gönderisi hazırlayan küçük uygulama",
+  "type": "module",
+  "main": "sunucu.js",
+  "scripts": {
+    "start": "node sunucu.js",
+    "test": "node --test --test-timeout=10000"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.15.0"
+  }
+}

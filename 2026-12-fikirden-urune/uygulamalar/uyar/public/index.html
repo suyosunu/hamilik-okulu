@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Uyar</title>
+  <link rel="stylesheet" href="stil.css">
+</head>
+<body>
+  <header class="ust">
+    <div>
+      <h1>Uyar</h1>
+      <p class="slogan">CV'ni ilana göre uyarlar. <strong>Uydurmaz.</strong></p>
+    </div>
+    <nav class="sekmeler" aria-label="Bölümler">
+      <button class="sekme etkin" data-sekme="uyarla">Uyarla</button>
+      <button class="sekme" data-sekme="basvurular">Başvurularım <span id="basvuruSayisi" class="sayac"></span></button>
+    </nav>
+  </header>
+
+  <main>
+    <section id="uyarla" class="bolum etkin">
+      <div class="duzen">
+        <form id="form" class="girdiler" novalidate>
+          <label for="cv">1. CV'n</label>
+          <textarea id="cv" rows="10" placeholder="CV metnini buraya yapıştır"></textarea>
+
+          <label for="ilan">2. Başvuracağın ilan</label>
+          <div id="ornekler" class="ornekler" aria-label="Örnek ilanlar"></div>
+          <textarea id="ilan" rows="8" placeholder="İlan metnini buraya yapıştır"></textarea>
+
+          <label class="kutu"><input type="checkbox" id="onYazi"> Ön yazı da yaz</label>
+
+          <p id="hata" class="hata" role="alert" hidden></p>
+          <button type="submit" id="uyarlaDugmesi" class="ana-dugme">Uyarla</button>
+        </form>
+
+        <div id="sonuc" class="sonuc" aria-live="polite">
+          <div class="bos">
+            <p>Sol tarafa CV'ni ve ilanı yapıştır, <strong>Uyarla</strong>'ya bas.</p>
+            <p>Denemek için bir örnek ilan seç: CV de kendiliğinden dolar.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="basvurular" class="bolum">
+      <h2>Başvurularım</h2>
+      <div id="basvuruListesi"></div>
+    </section>
+  </main>
+
+  <script src="uygulama.js" type="module"></script>
+</body>
+</html>

@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Persona: İlana göre CV</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230b4f8a'/%3E%3Ctext x='16' y='23' font-size='20' text-anchor='middle' fill='white' font-family='Segoe UI'%3EP%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="stil.css">
+</head>
+<body>
+  <header class="ust">
+    <div class="marka">
+      <h1>Persona</h1>
+      <p class="slogan">İlanı yapıştır, CV'n o ilana göre hazırlansın. Uydurmadan.</p>
+    </div>
+    <nav class="sekmeler" aria-label="Bölümler">
+      <button data-sekme="ilan" class="sekme">Yeni ilan</button>
+      <button data-sekme="basvurular" class="sekme">Başvurularım <span id="basvuruSayisi" class="rozet-sayi"></span></button>
+      <button data-sekme="profil" class="sekme">Profilim</button>
+    </nav>
+  </header>
+
+  <main>
+    <!-- YENİ İLAN -->
+    <section id="sekme-ilan" class="bolum">
+      <div class="kart">
+        <label for="ilan" class="etiket">İlan metni</label>
+        <div class="ornekler">
+          <span class="not">Örnek ilanlar:</span>
+          <span id="ornekIlanlar"></span>
+        </div>
+        <textarea id="ilan" rows="7" placeholder="İlan metnini buraya yapıştır"></textarea>
+        <button id="uyarla" class="birincil">CV'mi uyarla</button>
+      </div>
+      <div id="sonuc" aria-live="polite"></div>
+    </section>
+
+    <!-- BAŞVURULARIM -->
+    <section id="sekme-basvurular" class="bolum" hidden>
+      <div id="basvuruListesi"></div>
+    </section>
+
+    <!-- PROFİLİM -->
+    <section id="sekme-profil" class="bolum" hidden>
+      <div class="kart karsilama" id="karsilama">
+        <h2>Önce seni tanıyalım</h2>
+        <p>Bir kez doldur, her ilanda hazır olsun. İş deneyimin yoksa sorun değil: ders projeleri, kulüpler ve gönüllülük de sayılır.
+          Persona CV'ye <strong>yalnızca burada yazdıklarını</strong> koyar.</p>
+        <button id="ornekProfil" class="ikincil">Örnek profili yükle</button>
+      </div>
+      <div class="kart">
+        <h2>Kimlik</h2>
+        <div class="izgara" id="kimlikAlanlari"></div>
+      </div>
+      <div id="gruplar"></div>
+      <div class="kart tehlike">
+        <button id="ornekProfilYeniden" class="metin-dugme">Örnek profili yeniden yükle</button>
+        <button id="sifirla" class="metin-dugme">Tüm verilerimi bu cihazdan sil</button>
+      </div>
+    </section>
+  </main>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,14 @@
+{
+  "name": "kime",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Kime? Arkadaşına özel doğum günü hediyesi ve kart önerisi",
+  "type": "module",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.15.0"
+  }
+}
