@@ -13,7 +13,7 @@ Müzik açılışı dışındakiler tek dosya; indirip çift tıklayarak da aça
 
 | Sayfa | Ne? |
 |---|---|
-| [Müzik açılışı: Kodla Müzik](https://suyosunu.github.io/hamilik-okulu/2026-12-fikirden-urune/muzik-acilisi/) | Açılıştaki strudel sunumu. Sesli. Bir tuşa basınca başlar, ok tuşlarıyla ilerler. Kodları strudel.cc'ye yapıştırıp kendiniz de deneyebilirsiniz. |
+| [Müzik açılışı: Kodla Müzik](https://suyosunu.github.io/hamilik-okulu/2026-12-fikirden-urune/muzik-acilisi/) | Açılıştaki strudel sunumu. Sesli. Bilgisayarda ok tuşlarıyla, telefonda alttaki oklarla ilerler. Kodları strudel.cc'ye yapıştırıp kendiniz de deneyebilirsiniz. |
 | [Kerem'in Zaman Makinesi](html/kerem-zaman-makinesi.html) | Bu sunumun tamamen yapay zekâyla yapılmış kısa versiyonu |
 | [Yemek Savaşı, eski sürüm](html/yemek-savasi/eski-surum.html) | Daha önce yazdığımız basit uygulama |
 | [Yemek Savaşı, 2026 sürümü](html/yemek-savasi/yeni-surum-2026.html) | Aynı fikir, yeni modelle. İkisini yan yana açıp farka bakın. |

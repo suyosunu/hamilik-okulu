@@ -4,10 +4,54 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Kodla Müzik</title>
-    <script type="module" crossorigin src="./assets/sunum-BSScHVnU.js"></script>
+    <script type="module" crossorigin src="./assets/sunum-C3ZBM_fn.js"></script>
     <link rel="stylesheet" crossorigin href="./assets/sunum-CM8rui_U.css">
+    <style>
+      .dokun { display:none; position:fixed; bottom:16px; z-index:10; width:48px; height:48px; border-radius:50%;
+        border:1px solid #2c2c33; background:rgba(24,24,28,.85); color:#d6d6dc; font:26px/1 system-ui,sans-serif;
+        -webkit-tap-highlight-color:transparent; touch-action:manipulation; }
+      .dokun:active { background:#2c2c33; }
+      .dokun.geri { right:136px; } .dokun.ileri { right:80px; }
+      .dokun-ipucu { display:none; position:fixed; left:50%; bottom:76px; transform:translateX(-50%); max-width:80vw;
+        font:13px/1.3 system-ui,sans-serif; color:#c9c9d1; background:rgba(24,24,28,.92); padding:8px 14px;
+        border-radius:12px; text-align:center; pointer-events:none; z-index:11; animation:ipucu 7s forwards; }
+      @keyframes ipucu { 0%,80% { opacity:1; } 100% { opacity:0; visibility:hidden; } }
+      @media (hover:none) and (pointer:coarse) { .dokun, .dokun-ipucu { display:block; } }
+      /* Dikey telefon: kod sayfaları alt alta */
+      @media (max-width: 700px) and (orientation: portrait) {
+        :root { --kod-yazi: 15px; }
+        .kod-sayfa.bolunmus { grid-template-columns: 1fr; align-content: center; }
+        .kod-sayfa.bolunmus .sag { width: 100%; }
+        .kod-sayfa.bolunmus .sol h1 { font-size: 34px; }
+        .kod-sayfa.bolunmus .sol p { font-size: 18px; }
+        .hikaye h1 { font-size: 40px; }
+        .hikaye p { font-size: 22px; }
+        .hikaye .maddeler li { font-size: 18px; }
+        .hikaye .gorsel { max-width: 80vw; }
+      }
+      /* Yatay telefon: biraz daha küçük yazı */
+      @media (max-height: 500px) and (orientation: landscape) {
+        :root { --kod-yazi: 15px; }
+        .kod-sayfa.bolunmus .sol h1 { font-size: 30px; }
+        .kod-sayfa.bolunmus .sol p { font-size: 16px; }
+        .hikaye h1 { font-size: 36px; }
+        .hikaye p { font-size: 20px; }
+      }
+    </style>
   </head>
   <body>
     <div id="root"></div>
+    <div class="dokun-ipucu">Okla ilerleyin. Ses için telefonun sessiz modunu kapatın.</div>
+    <button class="dokun geri" type="button" aria-label="Geri">&#8249;</button>
+    <button class="dokun ileri" type="button" aria-label="İleri">&#8250;</button>
+    <script>
+      document.querySelectorAll('.dokun').forEach(function (b) {
+        b.addEventListener('click', function () {
+          if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+          var key = b.classList.contains('ileri') ? 'ArrowRight' : 'ArrowLeft';
+          window.dispatchEvent(new KeyboardEvent('keydown', { key: key, bubbles: true, cancelable: true }));
+        });
+      });
+    </script>
   </body>
 </html>
